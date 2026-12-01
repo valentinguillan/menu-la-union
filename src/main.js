@@ -199,7 +199,7 @@ const DATA = {
       "variantes": [
         {
           "etiqueta": "Pollo · 1/2 docena",
-          "precio": 25000
+          "precio": 26000
         },
         {
           "etiqueta": "Pollo · 3 unidades",
@@ -207,7 +207,7 @@ const DATA = {
         },
         {
           "etiqueta": "Carne · 1/2 docena",
-          "precio": 25000
+          "precio": 26000
         },
         {
           "etiqueta": "Carne · 3 unidades",
@@ -215,7 +215,7 @@ const DATA = {
         },
         {
           "etiqueta": "Crudo y queso · 1/2 docena",
-          "precio": 25000
+          "precio": 26000
         },
         {
           "etiqueta": "Crudo y queso · 3 unidades",
@@ -223,7 +223,7 @@ const DATA = {
         },
         {
           "etiqueta": "Primavera · 1/2 docena",
-          "precio": 20000
+          "precio": 21000
         },
         {
           "etiqueta": "Primavera · 3 unidades",
@@ -231,7 +231,7 @@ const DATA = {
         },
         {
           "etiqueta": "Huevo · 1/2 docena",
-          "precio": 20000
+          "precio": 21000
         },
         {
           "etiqueta": "Huevo · 3 unidades",
@@ -252,15 +252,11 @@ const DATA = {
       "img": "./assets/img/sandwich-betitas.jpg",
       "variantes": [
         {
-          "etiqueta": "Carne · media docena",
+          "etiqueta": "Ternera",
           "precio": 14000
         },
         {
-          "etiqueta": "Pollo · media docena",
-          "precio": 14000
-        },
-        {
-          "etiqueta": "Jamón y queso · media docena",
+          "etiqueta": "Pollo",
           "precio": 14000
         }
       ]
