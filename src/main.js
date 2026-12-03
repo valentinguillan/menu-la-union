@@ -87,7 +87,7 @@ const DATA = {
   "Confitería": [
     {
       "nombre": "Combo Sandwich de Milanesa",
-      "img": "./assets/img/combo-de-milanesa.jpg",
+      "img": null,
       "variantes": [
         {
           "etiqueta": "Milanesa + Fritas + Bebida",
@@ -97,7 +97,7 @@ const DATA = {
     },
     {
       "nombre": "Combo Sandwich de Lomo",
-      "img": "./assets/img/combo-de-lomo.jpg",
+      "img": null,
       "variantes": [
         {
           "etiqueta": "Lomo + Fritas + Bebida",
@@ -107,7 +107,7 @@ const DATA = {
     },
     {
       "nombre": "Combo Hamburguesa",
-      "img": "./assets/img/combo-de-hamburguesa.jpg",
+      "img": null,
       "variantes": [
         {
           "etiqueta": "Hamburguesa Simple + Fritas + Bebida",
@@ -541,7 +541,7 @@ const DATA = {
     },
     {
       "nombre": "Cookies NY",
-      "img": "./assets/img/cookies.jpg",
+      "img": "./assets/img/cookies-ny.jpg",
       "variantes": [
         {
           "etiqueta": "Unidad",
@@ -864,7 +864,7 @@ const DATA = {
       ]
     }
   ],
-  "Dulces": [
+  "Regionales": [
     {
       "nombre": "Calafate",
       "variantes": [
@@ -1238,14 +1238,22 @@ function renderCategory(nombreCategoria, targetId){
     grid.appendChild(card);
   });
 
-  mount.replaceChildren(grid);
+  if (targetId === "sin-tacc") {
+    const stockNote = document.createElement("p");
+    stockNote.id = "sin-tacc-stock-note";
+    stockNote.className = "stock-note";
+    stockNote.textContent = "Productos sujetos a stock.";
+    mount.replaceChildren(stockNote, grid);
+  } else {
+    mount.replaceChildren(grid);
+  }
 }
 
 // Render inicial
 renderCategory("Panadería", "panaderia");
 renderCategory("Confitería", "confiteria");
 renderCategory("Pastelería", "pasteleria");
-renderCategory("Dulces", "dulces");
+renderCategory("Regionales", "dulces");
 renderCategory("Cafetería", "cafeteria");
 renderCategory("Bebidas", "bebidas");
 renderCategory("SIN TACC", "sin-tacc");
@@ -1300,8 +1308,10 @@ function initFromHash(){
   const hash = (location.hash || "").replace("#","");
   const valid = ["panaderia","confiteria","pasteleria","dulces","cafeteria","bebidas","sin-tacc"];
   if(hash === "sandwich-heladera"){ activateTab("confiteria", false); }
+  else if(hash === "regionales"){ activateTab("dulces", false); }
   else if(valid.includes(hash)){ activateTab(hash, false); }
   else { activateTab("panaderia", false); }
 }
 window.addEventListener("hashchange", initFromHash);
 initFromHash();
+

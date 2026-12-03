@@ -278,6 +278,13 @@ button {
   color: var(--muted);
 }
 
+.stock-note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
 /* Las categorías sin fotografías mantienen una lectura compacta */
 #panel-cafeteria .card-media,
 #panel-bebidas .card-media,
@@ -407,3 +414,4 @@ button {
     transition: none !important;
   }
 }
+
