@@ -1288,7 +1288,10 @@ function activateTab(targetKey, setHash=true, moveFocus=false){
     btn.tabIndex = isActive ? 0 : -1;
     if(isActive && moveFocus){
       btn.focus({preventScroll:true});
-      btn.scrollIntoView({behavior:"smooth", block:"nearest", inline:"center"});
+      const tabList = btn.closest(".tabs");
+      if (tabList && tabList.scrollWidth > tabList.clientWidth + 1) {
+        btn.scrollIntoView({behavior:"smooth", block:"nearest", inline:"center"});
+      }
     }
   });
   tabPanels.forEach(p => {
@@ -1364,3 +1367,29 @@ menuI18n.subscribe(() => {
 });
 applyLanguageUI();
 
+
+/* Mantener los productos visibles bajo la navegación, incluso al cambiar de idioma. */
+const navigationHeader = document.querySelector(".site-header");
+const navigationTabs = document.querySelector(".tabs-wrap");
+let navigationFrame = null;
+function syncNavigationOffsets() {
+  if (navigationFrame !== null) return;
+  navigationFrame = requestAnimationFrame(() => {
+    navigationFrame = null;
+    const rootStyle = document.documentElement.style;
+    for (const [variable, element] of [["--header-offset", navigationHeader], ["--tabs-offset", navigationTabs]]) {
+      if (!element) continue;
+      const height = `${Math.ceil(element.getBoundingClientRect().height)}px`;
+      if (rootStyle.getPropertyValue(variable) !== height) rootStyle.setProperty(variable, height);
+    }
+  });
+}
+if (typeof ResizeObserver !== "undefined") {
+  const navigationObserver = new ResizeObserver(syncNavigationOffsets);
+  if (navigationHeader) navigationObserver.observe(navigationHeader);
+  if (navigationTabs) navigationObserver.observe(navigationTabs);
+}
+window.addEventListener("resize", syncNavigationOffsets, {passive:true});
+menuI18n.subscribe(syncNavigationOffsets);
+if (document.fonts) document.fonts.ready.then(syncNavigationOffsets);
+syncNavigationOffsets();
