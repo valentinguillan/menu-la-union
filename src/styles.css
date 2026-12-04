@@ -69,6 +69,7 @@ button {
 }
 
 .header-inner {
+  position: relative;
   width: min(100%, var(--page-width));
   min-height: var(--header-h);
   margin-inline: auto;
@@ -88,6 +89,39 @@ button {
   display: block;
   width: auto;
   height: 40px;
+}
+
+.language-switcher {
+  position: absolute;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(231, 65, 57, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .55);
+}
+
+.language-button {
+  min-height: 38px;
+  padding: 7px 10px;
+  color: var(--rojo);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .875rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.language-button:hover {
+  background: var(--blanco);
+}
+
+.language-button[aria-pressed="true"] {
+  color: var(--blanco);
+  background: var(--rojo);
 }
 
 /* Navegación de categorías */
@@ -150,6 +184,7 @@ button {
 }
 
 .tab:focus-visible,
+.language-button:focus-visible,
 .brand:focus-visible,
 .socials a:focus-visible {
   outline: 3px solid var(--rojo);
@@ -161,6 +196,12 @@ button {
   width: min(100%, var(--page-width));
   margin-inline: auto;
   padding: 28px 20px 52px;
+}
+
+.currency-note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: .875rem;
 }
 
 .panel {
@@ -238,6 +279,13 @@ button {
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -.01em;
+}
+
+.product-description {
+  margin: 0 20px 18px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
 .variants {
@@ -365,16 +413,22 @@ button {
 
 @media (max-width: 720px) {
   :root {
-    --header-h: 68px;
+    --header-h: 116px;
     --tabs-h: 62px;
   }
 
   .header-inner {
-    padding-block: 13px;
+    padding-block: 12px;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .brand img {
     height: 38px;
+  }
+
+  .language-switcher {
+    position: static;
   }
 
   .tabs {
