@@ -87,7 +87,7 @@ const DATA = {
   "Confitería": [
     {
       "nombre": "Combo Sandwich de Milanesa",
-      "img": null,
+      "img": "./assets/img/combo-milanesa-sin-vaso.webp",
       "variantes": [
         {
           "etiqueta": "Milanesa + Fritas + Bebida",
