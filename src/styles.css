@@ -336,8 +336,7 @@ button {
 
 /* Las categorías sin fotografías mantienen una lectura compacta */
 #panel-cafeteria .card-media,
-#panel-bebidas .card-media,
-#panel-sin-tacc .card-media {
+#panel-bebidas .card-media {
   display: none;
 }
 

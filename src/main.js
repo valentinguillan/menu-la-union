@@ -97,7 +97,7 @@ const DATA = {
     },
     {
       "nombre": "Combo Sandwich de Lomo",
-      "img": null,
+      "img": "./assets/img/combo-lomo-foto-real.webp",
       "variantes": [
         {
           "etiqueta": "Lomo + Fritas + Bebida",
@@ -107,7 +107,7 @@ const DATA = {
     },
     {
       "nombre": "Combo Hamburguesa",
-      "img": null,
+      "img": "./assets/img/combo-hamburguesa-foto-real.webp",
       "variantes": [
         {
           "etiqueta": "Hamburguesa Simple + Fritas + Bebida",
@@ -724,6 +724,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Empanadas",
+      "img": "./assets/img/celibrand-empanadas.webp",
       "variantes": [
         {
           "etiqueta": "3 unidades",
@@ -754,6 +755,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Medialunas",
+      "img": "./assets/img/celibrand-medialunas.webp",
       "variantes": [
         {
           "etiqueta": "4 unidades",
@@ -774,6 +776,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Tartas",
+      "img": "./assets/img/celibrand-tarta-verdura.webp",
       "variantes": [
         {
           "etiqueta": "Verdura · Unidad",
@@ -867,6 +870,7 @@ const DATA = {
   "Regionales": [
     {
       "nombre": "Calafate",
+      "img": "./assets/img/dulce-calafate.webp",
       "variantes": [
         {
           "etiqueta": "Dulce 200 g",
@@ -930,6 +934,7 @@ const DATA = {
     },
     {
       "nombre": "Ruibarbo",
+      "img": "./assets/img/dulce-ruibarbo.webp",
       "variantes": [
         {
           "etiqueta": "Dulce 200 g",
@@ -951,6 +956,7 @@ const DATA = {
     },
     {
       "nombre": "Dulce de leche",
+      "img": "./assets/img/dulce-de-leche.webp",
       "variantes": [
         {
           "etiqueta": "Dulce 200 g",
