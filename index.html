@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#F9E9D8" />
   <title data-i18n="Panadería & Confitería La Unión — Menú">Panadería & Confitería La Unión — Menú</title>
   <meta name="description" data-i18n-content="Menú digital de Panadería & Confitería La Unión (Tolhuin, Tierra del Fuego, Argentina)." content="Menú digital de Panadería & Confitería La Unión (Tolhuin, Tierra del Fuego, Argentina)." />
-  <link rel="stylesheet" href="./src/styles.css?v=20261206-fotos" />
+  <link rel="stylesheet" href="./src/styles.css?v=20261210-ux" />
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="Ir al menú">Ir al menú</a>
   <!--
     ✏️ Cómo editar:
     - Logotipo: reemplace /assets/logo.svg por su SVG final.
@@ -36,16 +37,23 @@
   
 
   <!-- Tabs accesibles -->
+   <div id="navigation-shell" class="navigation-shell">
    <nav class="tabs-wrap" aria-label="Categorías" data-i18n-aria-label="Categorías">
-    <div class="tabs" role="tablist" aria-label="Categorías" data-i18n-aria-label="Categorías" aria-orientation="horizontal">
+    <div class="category-toolbar">
+      <button type="button" id="category-toggle" class="category-toggle" aria-expanded="true" aria-controls="category-tabs">
+        <span id="current-category">Panadería</span><span class="category-toggle-action"><span id="category-toggle-label">Ver categorías</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button type="button" id="focus-search" class="search-shortcut" data-i18n-aria-label="Buscar producto" aria-label="Buscar producto"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="category-tabs" class="tabs" role="tablist" aria-label="Categorías" data-i18n-aria-label="Categorías" aria-orientation="horizontal">
       <!-- Botones de tab; sus data-target deben coincidir con los IDs de los paneles -->
       <button role="tab" id="tab-panaderia" class="tab is-active" aria-selected="true"
               aria-controls="panel-panaderia" data-target="panaderia" data-i18n="Panadería">
         Panadería
       </button>
       <button role="tab" id="tab-confiteria" class="tab" aria-selected="false"
-              aria-controls="panel-confiteria" data-target="confiteria" data-i18n="Confitería">
-        Confitería
+              aria-controls="panel-confiteria" data-target="confiteria" data-i18n="Salados">
+        Salados
       </button>
       <button role="tab" id="tab-pasteleria" class="tab" aria-selected="false"
               aria-controls="panel-pasteleria" data-target="pasteleria" data-i18n="Pastelería">
@@ -69,10 +77,17 @@
 </button>
     </div>
   </nav>
+  </div>
 
   <main id="main" class="content" tabindex="-1">
     <h1 class="sr-only" data-i18n="Menú de Panadería y Confitería La Unión">Menú de Panadería y Confitería La Unión</h1>
     <p class="currency-note" data-i18n="Precios en pesos argentinos (ARS).">Precios en pesos argentinos (ARS).</p>
+    <div class="menu-search" role="search" aria-label="Buscar en el menú" data-i18n-aria-label="Buscar en el menú">
+      <label for="product-search" data-i18n="Buscar producto">Buscar producto</label>
+      <div class="search-field"><input type="search" id="product-search" autocomplete="off" placeholder="Buscá un producto" data-i18n-placeholder="Buscá un producto" aria-controls="search-results"/><button id="clear-search" type="button" hidden data-i18n="Limpiar">Limpiar</button></div>
+      <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+    </div>
+    <section id="search-area" class="search-area" aria-labelledby="search-results-title" hidden><h2 id="search-results-title" data-i18n="Resultados">Resultados</h2><div id="search-results"></div></section>
     <!--
       Cada panel es un contenedor con role="tabpanel".
       IDs también funcionan como anclas para deep-links (#panaderia, #confiteria, etc.).
@@ -85,36 +100,37 @@
     <section id="bebidas" class="anchor-offset" aria-hidden="true"></section>
     <section id="sin-tacc" class="anchor-offset" aria-hidden="true"></section>
 
-    <section id="panel-panaderia" role="tabpanel" aria-labelledby="tab-panaderia" class="panel is-active"></section>
-    <section id="panel-confiteria" role="tabpanel" aria-labelledby="tab-confiteria" class="panel"></section>
-    <section id="panel-pasteleria" role="tabpanel" aria-labelledby="tab-pasteleria" class="panel"></section>
-    <section id="panel-dulces" role="tabpanel" aria-labelledby="tab-dulces" class="panel"></section>
-    <section id="panel-cafeteria" role="tabpanel" aria-labelledby="tab-cafeteria" class="panel"></section>
-    <section id="panel-bebidas" role="tabpanel" aria-labelledby="tab-bebidas" class="panel"></section>
-    <section id="panel-sin-tacc" role="tabpanel" aria-labelledby="tab-sin-tacc" aria-describedby="sin-tacc-stock-note" class="panel"></section>
+    <section id="panel-panaderia" role="tabpanel" aria-labelledby="tab-panaderia" tabindex="-1" class="panel is-active"></section>
+    <section id="panel-confiteria" role="tabpanel" aria-labelledby="tab-confiteria" tabindex="-1" class="panel"></section>
+    <section id="panel-pasteleria" role="tabpanel" aria-labelledby="tab-pasteleria" tabindex="-1" class="panel"></section>
+    <section id="panel-dulces" role="tabpanel" aria-labelledby="tab-dulces" tabindex="-1" class="panel"></section>
+    <section id="panel-cafeteria" role="tabpanel" aria-labelledby="tab-cafeteria" tabindex="-1" class="panel"></section>
+    <section id="panel-bebidas" role="tabpanel" aria-labelledby="tab-bebidas" tabindex="-1" class="panel"></section>
+    <section id="panel-sin-tacc" role="tabpanel" aria-labelledby="tab-sin-tacc" tabindex="-1" aria-describedby="sin-tacc-stock-note" class="panel"></section>
   </main>
 
   <footer class="site-footer">
+  <div class="local-info"><h2 data-i18n="Te esperamos en Tolhuin">Te esperamos en Tolhuin</h2><p>Cerro Jeujepen 450, Tolhuin, Tierra del Fuego.</p><p data-i18n="Panadería abierta todos los días, de 7 a 23 hs.">Panadería abierta todos los días, de 7 a 23 hs.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Panader%C3%ADa%20La%20Uni%C3%B3n,%20Cerro%20Jeujepen%20450,%20Tolhuin" target="_blank" rel="noopener noreferrer" data-i18n="Cómo llegar">Cómo llegar</a></div>
   <div class="footer-inner">
     <div class="socials" aria-label="Redes sociales" data-i18n-aria-label="Redes sociales">
       <a href="https://www.instagram.com/panaderialauniontolhuin/" 
          aria-label="Instagram de La Unión" data-i18n-aria-label="Instagram de La Unión" target="_blank" rel="noreferrer">
         <!-- Ícono Instagram inline -->
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#E74139">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM18 6.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
         </svg>
       </a>
       <a href="https://www.facebook.com/panaderialaunion" 
          aria-label="Facebook de La Unión" data-i18n-aria-label="Facebook de La Unión" target="_blank" rel="noreferrer">
         <!-- Ícono Facebook inline -->
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#E74139">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 4.99 3.64 9.13 8.4 9.94v-7.03H7.99v-2.9h2.27V9.41c0-2.24 1.33-3.48 3.37-3.48.98 0 2 .17 2 .17v2.2h-1.13c-1.11 0-1.46.69-1.46 1.4v1.68h2.49l-.4 2.9h-2.09V22c4.76-.81 8.4-4.95 8.4-9.93z"/>
         </svg>
       </a>
       <a href="https://wa.me/5492964658500"
          aria-label="Pedí por WhatsApp al delivery de La Unión, 2964 658500" data-i18n-aria-label="Pedí por WhatsApp al delivery de La Unión, 2964 658500" target="_blank" rel="noreferrer">
         <!-- Ícono WhatsApp inline -->
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#E74139">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d="M20.52 3.48A11.87 11.87 0 0 0 12.04 0C5.52 0 .16 5.36.16 11.97c0 2.1.55 4.16 1.6 5.96L0 24l6.26-1.64a11.94 11.94 0 0 0 5.78 1.47h.01c6.51 0 11.87-5.36 11.87-11.97 0-3.2-1.25-6.2-3.5-8.38zm-8.48 18.43c-1.9 0-3.77-.5-5.4-1.44l-.39-.23-3.71.97.99-3.62-.25-.37A9.94 9.94 0 0 1 2.1 11.97C2.1 6.47 6.54 2 12.04 2c2.66 0 5.15 1.04 7.04 2.93a9.91 9.91 0 0 1 2.9 7.04c0 5.5-4.44 9.94-9.94 9.94zm5.64-7.48c-.31-.15-1.84-.91-2.13-1.02-.29-.11-.5-.15-.7.15-.21.29-.8 1.02-.98 1.23-.18.21-.36.23-.67.08-.31-.15-1.31-.48-2.5-1.53-.92-.82-1.54-1.83-1.72-2.13-.18-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.18.2-.29.31-.48.1-.19.05-.36-.03-.51-.08-.15-.7-1.68-.96-2.3-.25-.6-.51-.52-.7-.53h-.6c-.21 0-.51.07-.78.36s-1.02 1-1.02 2.43c0 1.43 1.04 2.81 1.18 3.01.15.2 2.05 3.13 4.97 4.39.7.3 1.25.48 1.68.61.7.22 1.33.19 1.83.12.56-.08 1.84-.75 2.1-1.48.26-.73.26-1.35.18-1.48-.08-.13-.28-.21-.59-.36z"/>
         </svg>
       </a>
@@ -124,8 +140,9 @@
 </footer>
 
 
-  <script src="./src/i18n.js"></script>
-  <script src="./src/main.js?v=20261206-milanesa"></script>
+  <aside class="order-bar" aria-label="Pedidos" data-i18n-aria-label="Pedidos"><a href="https://wa.me/5492964658500" data-whatsapp-generic target="_blank" rel="noopener noreferrer" class="order-button"><span data-i18n="Pedir por WhatsApp">Pedir por WhatsApp</span></a><p data-i18n="Confirmamos tu pedido en el chat.">Confirmamos tu pedido en el chat.</p></aside>
+  <script src="./src/i18n.js?v=20261210-ux"></script>
+  <script src="./src/main.js?v=20261210-ux"></script>
 </body>
 </html>
 

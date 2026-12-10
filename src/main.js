@@ -1165,81 +1165,106 @@ const panels = {
   "sin-tacc": document.getElementById("panel-sin-tacc"),
 };
 
-function renderCategory(nombreCategoria, targetId){
-  const list = DATA[nombreCategoria] || [];
-  const mount = panels[targetId];
-  if(!mount) return;
 
+const searchInput = document.getElementById("product-search");
+const clearSearchButton = document.getElementById("clear-search");
+const searchArea = document.getElementById("search-area");
+const searchStatus = document.getElementById("search-status");
+const tabsWrap = document.querySelector(".tabs-wrap");
+const navigationShell = document.getElementById("navigation-shell");
+const categoryToggle = document.getElementById("category-toggle");
+const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+const categoryKeys = ["panaderia", "confiteria", "pasteleria", "dulces", "cafeteria", "bebidas", "sin-tacc"];
+const categoryNames = {panaderia:"Panadería", confiteria:"Salados", pasteleria:"Pastelería", dulces:"Regionales", cafeteria:"Cafetería", bebidas:"Bebidas", "sin-tacc":"Sin TACC"};
+const mobileQuery = window.matchMedia("(max-width: 720px)");
+panels.search = document.getElementById("search-results");
+let activeCategory = "panaderia";
+let categoriesOpen = false;
+let compactNavigation = false;
+let navigationFrame = null;
+
+function formatPrice(price) {
+  return typeof price === "number" ? `$ ${new Intl.NumberFormat("es-AR").format(price)}` : price;
+}
+function whatsappUrl(item, variant) {
+  let message;
+  if (item && variant) {
+    message = `${translate("Hola, quisiera consultar por:")}\n${translate(item.nombre)}\n${translate(variant.etiqueta)}\n${translate("Precio en el menú:")} ${formatPrice(variant.precio)} ARS`;
+    // Mantener la identificación original para que el equipo reconozca el producto.
+    if (menuI18n.getLanguage() !== "es") message += `\n(${item.nombre} · ${variant.etiqueta})`;
+  } else {
+    message = translate("Hola, quisiera hacer un pedido. ¿Me ayudan?");
+  }
+  return `https://wa.me/5492964658500?text=${encodeURIComponent(message)}`;
+}
+
+function renderCategory(nombreCategoria, targetId, override) {
+  const list = override || DATA[nombreCategoria] || [];
+  const mount = panels[targetId];
+  if (!mount) return;
   const grid = document.createElement("div");
   grid.className = "cards";
-
   let currentGroup = null;
-
   list.forEach(item => {
-    if (item.grupo && item.grupo !== currentGroup) {
+    if (item.grupo && item.grupo !== currentGroup && targetId !== "search") {
       currentGroup = item.grupo;
       const groupTitle = document.createElement("h2");
       groupTitle.className = "group-title";
       groupTitle.textContent = translate(item.grupo);
       grid.appendChild(groupTitle);
     }
-
     const card = document.createElement("article");
     card.className = "card";
-
-    // Imagen
     if (item.img) {
-  const figure = document.createElement("figure");
-  figure.className = "card-media";
-
-  const img = document.createElement("img");
-  img.src = item.img;
-  img.alt = translate(item.nombre || "");
-  img.loading = "lazy";
-  img.decoding = "async";
-  img.addEventListener("error", () => figure.remove());
-
-  figure.appendChild(img);
-  card.appendChild(figure);
-}
-
-    // Título
+      const figure = document.createElement("figure");
+      figure.className = "card-media";
+      const img = document.createElement("img");
+      img.src = item.img;
+      img.alt = translate(item.nombre || "");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => figure.remove());
+      figure.appendChild(img);
+      card.appendChild(figure);
+    }
+    if (targetId === "search") {
+      const category = document.createElement("p");
+      category.className = "result-category";
+      category.textContent = [translate(item.searchCategory), item.grupo].filter(Boolean).join(" · ");
+      card.appendChild(category);
+    }
     const title = document.createElement("h3");
     title.textContent = translate(item.nombre || "");
     card.appendChild(title);
-
-    // Las descripciones se agregan únicamente con información confirmada.
     if (item.descripcion) {
       const description = document.createElement("p");
       description.className = "product-description";
       description.textContent = translate(item.descripcion);
       card.appendChild(description);
     }
-
-    // Variantes con precio
-    if (Array.isArray(item.variantes) && item.variantes.length){
+    if (Array.isArray(item.variantes) && item.variantes.length) {
       const variants = document.createElement("div");
       variants.className = "variants";
       item.variantes.forEach(v => {
-        const row = document.createElement("div");
+        const row = document.createElement("a");
         row.className = "variant";
-
+        row.href = whatsappUrl(item, v);
+        row.target = "_blank";
+        row.rel = "noopener noreferrer";
+        row.setAttribute("aria-label", `${translate("Consultar por WhatsApp")}: ${translate(item.nombre)}, ${translate(v.etiqueta)}, ${formatPrice(v.precio)} ARS`);
         const label = document.createElement("span");
         label.className = "variant-label";
-        const variantLabel = item.nombre === "Dulce de leche"
-          && menuI18n.getLanguage() !== "es"
-          && ["Dulce 200 g", "Dulce 40 g"].includes(v.etiqueta)
-          ? v.etiqueta.replace("Dulce ", "Dulce de leche · ")
-          : v.etiqueta;
+        const variantLabel = item.nombre === "Dulce de leche" && menuI18n.getLanguage() !== "es" && ["Dulce 200 g", "Dulce 40 g"].includes(v.etiqueta) ? v.etiqueta.replace("Dulce ", "Dulce de leche · ") : v.etiqueta;
         label.textContent = translate(variantLabel);
-
         const price = document.createElement("span");
         price.className = "variant-price";
-        price.textContent = typeof v.precio === "number"
-          ? `$ ${new Intl.NumberFormat("es-AR").format(v.precio)}`
-          : v.precio;
-
-        row.append(label, price);
+        price.textContent = formatPrice(v.precio);
+        const contact = document.createElement("span");
+        contact.className = "variant-contact";
+        contact.textContent = translate("Consultar");
+        contact.setAttribute("aria-hidden", "true");
+        row.append(label, price, contact);
         variants.appendChild(row);
       });
       card.appendChild(variants);
@@ -1249,153 +1274,205 @@ function renderCategory(nombreCategoria, targetId){
         note.textContent = translate(item.nota);
         card.appendChild(note);
       }
-    } else {
-      const note = document.createElement("p");
-      note.className = "note";
-      note.textContent = "—";
-      card.appendChild(note);
     }
-
     grid.appendChild(card);
   });
-
   if (targetId === "sin-tacc") {
-    const stockNote = document.createElement("p");
-    stockNote.id = "sin-tacc-stock-note";
-    stockNote.className = "stock-note";
-    stockNote.textContent = translate("Productos sujetos a stock.");
-    mount.replaceChildren(stockNote, grid);
-  } else {
-    mount.replaceChildren(grid);
-  }
+    const stock = document.createElement("p");
+    stock.id = "sin-tacc-stock-note";
+    stock.className = "stock-note";
+    stock.textContent = translate("Productos sujetos a stock.");
+    mount.replaceChildren(stock, grid);
+  } else mount.replaceChildren(grid);
 }
 
 function renderMenu() {
-  renderCategory("Panadería", "panaderia");
-  renderCategory("Confitería", "confiteria");
-  renderCategory("Pastelería", "pasteleria");
-  renderCategory("Regionales", "dulces");
-  renderCategory("Cafetería", "cafeteria");
-  renderCategory("Bebidas", "bebidas");
-  renderCategory("SIN TACC", "sin-tacc");
+  ["Panadería","Confitería","Pastelería","Regionales","Cafetería","Bebidas","SIN TACC"].forEach((name,index) => renderCategory(name, categoryKeys[index]));
 }
-
-renderMenu();
-
-/* ----------------------- Tabs accesibles ----------------------- */
-const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
-const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
-
-function activateTab(targetKey, setHash=true, moveFocus=false){
+function normalizeSearch(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+}
+function applySearch() {
+  const query = normalizeSearch(searchInput.value);
+  clearSearchButton.hidden = !query;
+  searchArea.hidden = !query;
+  tabPanels.forEach(p => {
+    const isActive = !query && p.id === `panel-${activeCategory}`;
+    p.hidden = !isActive;
+    p.classList.toggle("is-active", isActive);
+  });
+  tabButtons.forEach(b => {
+    const selected = !query && b.dataset.target === activeCategory;
+    b.setAttribute("aria-selected", String(selected));
+    b.classList.toggle("is-active", selected);
+  });
+  if (query) {
+    const terms = query.split(/\s+/);
+    let matches = [];
+    const directMatches = [];
+    Object.entries(DATA).forEach(([category, items]) => items.forEach(item => {
+      const displayCategory = category === "Confitería" ? "Salados" : category === "SIN TACC" ? "Sin TACC" : category;
+      const text = normalizeSearch([item.nombre,translate(item.nombre),displayCategory,translate(displayCategory),item.grupo,item.descripcion, ...(item.variantes || []).flatMap(v => [v.etiqueta,translate(v.etiqueta)])].filter(Boolean).join(" "));
+      const result = {...item,searchCategory:displayCategory};
+      if (terms.every(term => text.includes(term))) matches.push(result);
+      const directText = normalizeSearch([item.nombre,translate(item.nombre),...(item.variantes || []).flatMap(v => [v.etiqueta,translate(v.etiqueta)])].join(" | "));
+      if (directText.includes(query)) directMatches.push(result);
+    }));
+    if (directMatches.length) matches = directMatches;
+    if (matches.length) renderCategory(null, "search", matches);
+    else {
+      const empty = document.createElement("p");
+      empty.className = "empty-results";
+      empty.textContent = translate("No encontramos ese producto. Probá con otra palabra o elegí una categoría.");
+      panels.search.replaceChildren(empty);
+    }
+    const countText = matches.length === 1 ? translate("1 producto encontrado.") : translate("{count} productos encontrados.").replace("{count}", String(matches.length));
+    searchStatus.textContent = countText;
+  } else {
+    panels.search.replaceChildren();
+    searchStatus.textContent = "";
+  }
+  updateCategoryControl();
+}
+function activateTab(key, setHash = true, moveFocus = false) {
+  if (!categoryKeys.includes(key)) return;
+  activeCategory = key;
+  searchInput.value = "";
+  categoriesOpen = false;
   tabButtons.forEach(btn => {
-    const isActive = btn.dataset.target === targetKey;
+    const isActive = btn.dataset.target === key;
     btn.classList.toggle("is-active", isActive);
-    btn.setAttribute("aria-selected", String(isActive));
     btn.tabIndex = isActive ? 0 : -1;
-    if(isActive && moveFocus){
-      btn.focus({preventScroll:true});
-      const tabList = btn.closest(".tabs");
-      if (tabList && tabList.scrollWidth > tabList.clientWidth + 1) {
-        btn.scrollIntoView({behavior:"smooth", block:"nearest", inline:"center"});
-      }
+    if (isActive && moveFocus) btn.focus({preventScroll:true});
+  });
+  applySearch();
+  if (setHash) history.replaceState(null, "", `#${key}`);
+  syncNavigationOffsets();
+}
+function initFromHash() {
+  const hash = location.hash.slice(1);
+  const key = hash === "sandwich-heladera" ? "confiteria" : hash === "regionales" ? "dulces" : hash;
+  activateTab(categoryKeys.includes(key) ? key : "panaderia", false);
+}
+tabButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const wasCompact = compactNavigation;
+    activateTab(button.dataset.target, true, !wasCompact);
+    if (wasCompact) {
+      const panel = panels[activeCategory];
+      requestAnimationFrame(() => {
+        panel.focus({preventScroll:true});
+        panel.scrollIntoView({block:"start", behavior: prefersReducedMotion() ? "auto" : "smooth"});
+      });
     }
   });
-  tabPanels.forEach(p => {
-    const isActive = p.id === `panel-${targetKey}`;
-    p.classList.toggle("is-active", isActive);
-    p.hidden = !isActive;
+  button.addEventListener("keydown", event => {
+    const idx = tabButtons.indexOf(button);
+    const keys = {ArrowRight:(idx+1)%tabButtons.length, ArrowLeft:(idx+tabButtons.length-1)%tabButtons.length, Home:0, End:tabButtons.length-1};
+    if (keys[event.key] !== undefined) {
+      event.preventDefault();
+      activateTab(tabButtons[keys[event.key]].dataset.target, true, true);
+    }
   });
-  if(setHash) history.replaceState(null, "", `#${targetKey}`);
+});
+function prefersReducedMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function updateCategoryControl() {
+  tabsWrap.classList.toggle("is-compact", compactNavigation);
+  tabsWrap.classList.toggle("is-open", categoriesOpen);
+  categoryToggle.setAttribute("aria-expanded", String(!compactNavigation || categoriesOpen));
+  document.getElementById("current-category").textContent = searchInput.value.trim() ? translate("Resultados") : translate(categoryNames[activeCategory]);
+  document.getElementById("category-toggle-label").textContent = translate(categoriesOpen ? "Ocultar categorías" : "Ver categorías");
 }
-
-function handleClickTab(e){
-  const key = e.currentTarget.dataset.target;
-  activateTab(key, true, true);
-}
-tabButtons.forEach(b => b.addEventListener("click", handleClickTab));
-
-function onTabKeydown(e){
-  const idx = tabButtons.indexOf(e.currentTarget);
-  if(idx === -1) return;
-  let nextIdx = idx;
-  switch(e.key){
-    case "ArrowRight": nextIdx = (idx + 1) % tabButtons.length; break;
-    case "ArrowLeft": nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length; break;
-    case "Home": nextIdx = 0; break;
-    case "End": nextIdx = tabButtons.length - 1; break;
-    default: return;
+categoryToggle.addEventListener("click", () => {
+  categoriesOpen = !categoriesOpen;
+  updateCategoryControl();
+  syncNavigationOffsets();
+});
+tabsWrap.addEventListener("keydown", event => {
+  if (event.key === "Escape" && categoriesOpen) {
+    categoriesOpen = false;
+    updateCategoryControl();
+    categoryToggle.focus();
+    syncNavigationOffsets();
   }
-  e.preventDefault();
-  const next = tabButtons[nextIdx];
-  activateTab(next.dataset.target, true, true);
-}
-tabButtons.forEach(b => b.addEventListener("keydown", onTabKeydown));
+});
+document.getElementById("focus-search").addEventListener("click", () => {
+  categoriesOpen = false;
+  updateCategoryControl();
+  searchInput.scrollIntoView({block:"center",behavior:prefersReducedMotion()?"auto":"smooth"});
+  searchInput.focus({preventScroll:true});
+});
+searchInput.addEventListener("input", applySearch);
+searchInput.addEventListener("keydown", event => {
+  if (event.key === "Escape") { searchInput.value = ""; applySearch(); }
+});
+clearSearchButton.addEventListener("click", () => {
+  searchInput.value = "";
+  applySearch();
+  searchInput.focus();
+});
+document.querySelector(".brand").addEventListener("click", event => {
+  event.preventDefault();
+  activateTab("panaderia");
+  compactNavigation = false;
+  categoriesOpen = false;
+  updateCategoryControl();
+  window.scrollTo({top:0,behavior:prefersReducedMotion()?"auto":"smooth"});
+});
+window.addEventListener("hashchange", () => { if (location.hash !== "#main") initFromHash(); });
 
-function initFromHash(){
-  const hash = (location.hash || "").replace("#","");
-  const valid = ["panaderia","confiteria","pasteleria","dulces","cafeteria","bebidas","sin-tacc"];
-  if(hash === "sandwich-heladera"){ activateTab("confiteria", false); }
-  else if(hash === "regionales"){ activateTab("dulces", false); }
-  else if(valid.includes(hash)){ activateTab(hash, false); }
-  else { activateTab("panaderia", false); }
-}
-window.addEventListener("hashchange", initFromHash);
-initFromHash();
-
-/* ----------------------- Selección de idioma ----------------------- */
 function applyLanguageUI() {
   const language = menuI18n.getLanguage();
   document.documentElement.lang = language;
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    element.textContent = translate(element.dataset.i18n);
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = translate(e.dataset.i18n); });
+  [["data-i18n-aria-label","aria-label"],["data-i18n-alt","alt"],["data-i18n-content","content"],["data-i18n-placeholder","placeholder"]].forEach(([source,target]) => {
+    document.querySelectorAll(`[${source}]`).forEach(e => e.setAttribute(target, translate(e.getAttribute(source))));
   });
-  document.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
-    element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
-  });
-  document.querySelectorAll("[data-i18n-alt]").forEach(element => {
-    element.setAttribute("alt", translate(element.dataset.i18nAlt));
-  });
-  document.querySelectorAll("[data-i18n-content]").forEach(element => {
-    element.setAttribute("content", translate(element.dataset.i18nContent));
-  });
-  document.querySelectorAll("[data-language]").forEach(button => {
-    button.setAttribute("aria-pressed", String(button.dataset.language === language));
-  });
+  document.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
   document.getElementById("language-status").textContent = translate("Idioma seleccionado: Español");
+  document.querySelectorAll("[data-whatsapp-generic]").forEach(link => { link.href = whatsappUrl(); });
 }
-
-document.querySelectorAll("[data-language]").forEach(button => {
-  button.addEventListener("click", () => menuI18n.setLanguage(button.dataset.language));
-});
+document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => menuI18n.setLanguage(button.dataset.language)));
 menuI18n.subscribe(() => {
   applyLanguageUI();
   renderMenu();
+  applySearch();
+  measureExpandedNavigation();
 });
-applyLanguageUI();
 
-
-/* Mantener los productos visibles bajo la navegación, incluso al cambiar de idioma. */
-const navigationHeader = document.querySelector(".site-header");
-const navigationTabs = document.querySelector(".tabs-wrap");
-let navigationFrame = null;
+function measureExpandedNavigation() {
+  if (mobileQuery.matches) {
+    const compact = tabsWrap.classList.contains("is-compact");
+    tabsWrap.classList.remove("is-compact");
+    navigationShell.style.minHeight = `${Math.ceil(tabsWrap.getBoundingClientRect().height)}px`;
+    tabsWrap.classList.toggle("is-compact", compact);
+  } else {
+    navigationShell.style.minHeight = "";
+    compactNavigation = false;
+    categoriesOpen = false;
+  }
+  syncNavigationOffsets();
+}
 function syncNavigationOffsets() {
   if (navigationFrame !== null) return;
   navigationFrame = requestAnimationFrame(() => {
     navigationFrame = null;
-    const rootStyle = document.documentElement.style;
-    for (const [variable, element] of [["--header-offset", navigationHeader], ["--tabs-offset", navigationTabs]]) {
-      if (!element) continue;
-      const height = `${Math.ceil(element.getBoundingClientRect().height)}px`;
-      if (rootStyle.getPropertyValue(variable) !== height) rootStyle.setProperty(variable, height);
-    }
+    if (mobileQuery.matches) {
+      const top = navigationShell.getBoundingClientRect().top + window.scrollY;
+      const end = top + navigationShell.offsetHeight;
+      if (!compactNavigation && window.scrollY > end) compactNavigation = true;
+      else if (compactNavigation && window.scrollY < top - 16) { compactNavigation = false; categoriesOpen = false; }
+    } else compactNavigation = false;
+    updateCategoryControl();
+    const root = document.documentElement.style;
+    root.setProperty("--header-offset", mobileQuery.matches ? "0px" : `${Math.ceil(document.querySelector("header").getBoundingClientRect().height)}px`);
+    root.setProperty("--tabs-offset", `${Math.ceil(tabsWrap.getBoundingClientRect().height)}px`);
   });
 }
-if (typeof ResizeObserver !== "undefined") {
-  const navigationObserver = new ResizeObserver(syncNavigationOffsets);
-  if (navigationHeader) navigationObserver.observe(navigationHeader);
-  if (navigationTabs) navigationObserver.observe(navigationTabs);
-}
-window.addEventListener("resize", syncNavigationOffsets, {passive:true});
-menuI18n.subscribe(syncNavigationOffsets);
-if (document.fonts) document.fonts.ready.then(syncNavigationOffsets);
-syncNavigationOffsets();
+window.addEventListener("scroll", syncNavigationOffsets, {passive:true});
+window.addEventListener("resize", measureExpandedNavigation, {passive:true});
+renderMenu();
+initFromHash();
+applyLanguageUI();
+measureExpandedNavigation();
+if (document.fonts) document.fonts.ready.then(measureExpandedNavigation);
