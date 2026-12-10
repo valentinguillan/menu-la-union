@@ -1176,7 +1176,7 @@ const categoryToggle = document.getElementById("category-toggle");
 const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
 const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 const categoryKeys = ["panaderia", "confiteria", "pasteleria", "dulces", "cafeteria", "bebidas", "sin-tacc"];
-const categoryNames = {panaderia:"Panadería", confiteria:"Salados", pasteleria:"Pastelería", dulces:"Regionales", cafeteria:"Cafetería", bebidas:"Bebidas", "sin-tacc":"Sin TACC"};
+const categoryNames = {panaderia:"Panadería", confiteria:"Confitería", pasteleria:"Pastelería", dulces:"Regionales", cafeteria:"Cafetería", bebidas:"Bebidas", "sin-tacc":"Sin TACC"};
 const mobileQuery = window.matchMedia("(max-width: 720px)");
 panels.search = document.getElementById("search-results");
 let activeCategory = "panaderia";
@@ -1311,7 +1311,7 @@ function applySearch() {
     let matches = [];
     const directMatches = [];
     Object.entries(DATA).forEach(([category, items]) => items.forEach(item => {
-      const displayCategory = category === "Confitería" ? "Salados" : category === "SIN TACC" ? "Sin TACC" : category;
+      const displayCategory = category === "Confitería" ? "Confitería" : category === "SIN TACC" ? "Sin TACC" : category;
       const text = normalizeSearch([item.nombre,translate(item.nombre),displayCategory,translate(displayCategory),item.grupo,item.descripcion, ...(item.variantes || []).flatMap(v => [v.etiqueta,translate(v.etiqueta)])].filter(Boolean).join(" "));
       const result = {...item,searchCategory:displayCategory};
       if (terms.every(term => text.includes(term))) matches.push(result);
