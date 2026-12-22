@@ -1431,6 +1431,7 @@ function applyLanguageUI() {
   document.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
   document.getElementById("language-status").textContent = translate("Idioma seleccionado: Español");
   document.querySelectorAll("[data-whatsapp-generic]").forEach(link => { link.href = whatsappUrl(); });
+  navidad2026.mostrarHorarios();
 }
 document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => menuI18n.setLanguage(button.dataset.language)));
 menuI18n.subscribe(() => {
@@ -1471,6 +1472,118 @@ function syncNavigationOffsets() {
 }
 window.addEventListener("scroll", syncNavigationOffsets, {passive:true});
 window.addEventListener("resize", measureExpandedNavigation, {passive:true});
+
+// La Unión · Horarios de Navidad y vigencia de tarifas en Tolhuin, UTC−3.
+// Si se edita una tarifa en DATA con posterioridad, prevalece la edición manual.
+const navidad2026 = (() => {
+  const apertura = Date.parse("2026-12-22T00:00:00-03:00");
+  const vigencia = Date.parse("2026-12-25T00:00:00-03:00");
+  const fin = Date.parse("2026-12-26T00:00:00-03:00");
+  const leerHora = () => Date.now();
+  const tarifas = [
+    ["Panadería", "Facturas", "Docena", 16000, 17000],
+    ["Panadería", "Pan", "Kg", 4000, 4500],
+    ["Panadería", "Bizcocho – Criollito", "1/4 Kg", 5500, 6000],
+    ["Panadería", "Palmeritas", "1/4 Kg", 5500, 6000],
+    ["Panadería", "Chipa – Pan de queso", "1/4 Kg", 7500, 8000],
+    ["Confitería", "Combo Sandwich de Milanesa", "Milanesa + Fritas + Bebida", 29000, 31000],
+    ["Confitería", "Combo Sandwich de Lomo", "Lomo + Fritas + Bebida", 31000, 33000],
+    ["Confitería", "Combo Hamburguesa", "Hamburguesa Simple + Fritas + Bebida", 20000, 23000],
+    ["Confitería", "Sandwich de Lomo", "Clásico", 26000, 27000],
+    ["Confitería", "Sandwich de Milanesa", "Clásico", 24000, 25000],
+    ["Confitería", "Sandwich de Hamburguesa Paty", "Clásico", 19000, 20000],
+    ["Confitería", "La Unión con Queso", "Simple", 16000, 17000],
+    ["Confitería", "La Unión con Queso", "Doble", 19000, 20000],
+    ["Confitería", "La Unión con Panceta", "Simple", 18000, 19000],
+    ["Confitería", "La Unión con Panceta", "Doble", 22000, 24000],
+    ["Confitería", "Sandwich de Fiambre", "Clásico", 10000, 11000],
+    ["Confitería", "Sandwich de Crudo", "Clásico", 18000, 19000],
+    ["Confitería", "Betitas", "Ternera", 14000, 15000],
+    ["Confitería", "Betitas", "Pollo", 14000, 15000],
+    ["Confitería", "Medialuna con jamón y queso", "Unidad", 3500, 4000],
+    ["Confitería", "Sandwich Vegetariano", "Clásico", 18000, 19000],
+    ["Confitería", "Pizza Muzzarella", "Entera", 20000, 21000],
+    ["Confitería", "Pizza Especial", "Entera", 24000, 25000],
+    ["Confitería", "Papas Fritas", "Porción", 7000, 8000],
+    ["Confitería", "Empanadas", "Docena", 36000, 40000],
+    ["Confitería", "Empanadas", "Media Docena", 18000, 21000],
+    ["Confitería", "Empanadas", "Unidad", 3000, 3500],
+    ["Confitería", "Empanadas", "Cordero", 3500, 4000],
+    ["Pastelería", "Alfajores", "Unidad", 4000, 5000],
+    ["Pastelería", "Alfajores", "Calafate o Ruibarbo · Unidad", 4000, 5000],
+    ["Pastelería", "Alfajores", "6 Unidades", 20000, 25000],
+    ["Pastelería", "Alfajores", "Hojaldre", 5000, 6000],
+    ["Pastelería", "Chocolates", "1/4 Kg", 25000, 28000],
+    ["Pastelería", "Chocolates", "1/2 Kg", 50000, 56000],
+    ["Pastelería", "Chocolates", "1 Kg", 100000, 112000],
+    ["Pastelería", "Brownie", "Porción", 8000, 9000],
+    ["Pastelería", "Brownie Lingote", "Unidad", 11000, 12000],
+    ["Pastelería", "Chocotorta", "Porción", 10000, 11000],
+    ["Pastelería", "Crumble", "Porción", 9000, 10000],
+    ["Pastelería", "Cheesecake", "Porción", 13000, 14000],
+    ["Pastelería", "Lemon Pie", "Porción", 9000, 10000],
+    ["Pastelería", "Pastaflora", "Porción", 4000, 4500],
+    ["Pastelería", "Red Velvet", "Porción", 10000, 11000],
+    ["Pastelería", "Tartita de Ricota", "Unidad", 8000, 9000],
+    ["Pastelería", "Torta Galesa", "750 g", 32000, 34000],
+    ["Pastelería", "Cookies NY", "Unidad", 8000, 8500],
+    ["Cafetería", "Cabrales: Café", "Chico", 3500, 4000],
+    ["Cafetería", "Exprimido Naranja 180cc", "Vaso", 7000, 8000],
+    ["Bebidas", "Ades o Baggio 200cc", "Caja", 1500, 2000],
+    ["Bebidas", "Agua", "1.5 L", 4000, 5000],
+    ["Bebidas", "Agua", "750cc (sports)", 3000, 4000],
+    ["Bebidas", "Agua", "500cc estándar", 2500, 3000],
+    ["Bebidas", "Aquarius 500cc", "Botella", 3000, 3500],
+    ["Bebidas", "Cepita 300cc", "Botella", 1500, 2000],
+    ["Bebidas", "Coca Cola", "Mini lata", 2500, 3000],
+    ["Bebidas", "Coca Cola", "Lata 473cc", 3000, 3500],
+    ["Bebidas", "Coca Cola", "500cc", 3500, 4000],
+    ["Bebidas", "Levite", "Botella 500cc", 3000, 3500],
+    ["Bebidas", "Monster", "Lata", 5000, 5500],
+    ["Bebidas", "Powerade", "Botella", 4500, 5000],
+    ["Bebidas", "Cerveza", "Lata 473cc", 3700, 4000]
+  ];
+  const horarios = {
+    "es": "Horario habitual de 7 a 23 h. El 24/12 abrimos de 7 a 21 h y el 25/12 de 9 a 23 h.",
+    "en": "Regular hours are 7 am to 11 pm. On Dec 24 we open from 7 am to 9 pm and on Dec 25 from 9 am to 11 pm.",
+    "pt-BR": "Horário habitual das 7h às 23h. Dia 24/12 abrimos das 7h às 21h e dia 25/12 das 9h às 23h."
+  };
+  let aplicado = false;
+  let temporizador;
+  function mostrarHorarios() {
+    const ahora = leerHora();
+    const nodo = document.querySelector('.local-info [data-i18n="Panadería abierta todos los días, de 7 a 23 hs."]');
+    if (nodo) nodo.textContent = ahora >= apertura && ahora < fin
+      ? horarios[menuI18n.getLanguage()] || horarios.es
+      : translate(nodo.dataset.i18n);
+  }
+  function revisar(inicial = false) {
+    clearTimeout(temporizador);
+    const ahora = leerHora();
+    if (!aplicado && ahora >= vigencia) {
+      tarifas.forEach(([seccion, nombre, presentacion, anterior, nuevo]) => {
+        const producto = DATA[seccion].find(item => item.nombre === nombre);
+        const opcion = producto?.variantes?.find(v => v.etiqueta === presentacion);
+        if (opcion && opcion.precio === anterior) opcion.precio = nuevo;
+      });
+      aplicado = true;
+      if (!inicial) {
+        renderMenu();
+        applySearch();
+      }
+    }
+    mostrarHorarios();
+    const siguiente = [apertura, vigencia, fin].find(fecha => fecha > ahora);
+    if (siguiente) temporizador = setTimeout(() => revisar(), Math.min(2147483000, siguiente - ahora));
+  }
+  const alVolver = () => { if (!document.hidden) revisar(); };
+  document.addEventListener("visibilitychange", alVolver);
+  window.addEventListener("pageshow", alVolver);
+  window.addEventListener("focus", alVolver);
+  return { revisar, mostrarHorarios };
+})();
+navidad2026.revisar(true);
+
 renderMenu();
 initFromHash();
 applyLanguageUI();
