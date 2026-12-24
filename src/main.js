@@ -1477,7 +1477,8 @@ window.addEventListener("resize", measureExpandedNavigation, {passive:true});
 // Si se edita una tarifa en DATA con posterioridad, prevalece la edición manual.
 const navidad2026 = (() => {
   const apertura = Date.parse("2026-12-22T00:00:00-03:00");
-  const vigencia = Date.parse("2026-12-25T00:00:00-03:00");
+  // Sin fecha hasta confirmar la nueva lista. Los horarios son independientes.
+  const vigencia = null;
   const fin = Date.parse("2026-12-26T00:00:00-03:00");
   const leerHora = () => Date.now();
   const tarifas = [
@@ -1560,7 +1561,7 @@ const navidad2026 = (() => {
   function revisar(inicial = false) {
     clearTimeout(temporizador);
     const ahora = leerHora();
-    if (!aplicado && ahora >= vigencia) {
+    if (vigencia !== null && !aplicado && ahora >= vigencia) {
       tarifas.forEach(([seccion, nombre, presentacion, anterior, nuevo]) => {
         const producto = DATA[seccion].find(item => item.nombre === nombre);
         const opcion = producto?.variantes?.find(v => v.etiqueta === presentacion);
@@ -1573,7 +1574,7 @@ const navidad2026 = (() => {
       }
     }
     mostrarHorarios();
-    const siguiente = [apertura, vigencia, fin].find(fecha => fecha > ahora);
+    const siguiente = [apertura, vigencia, fin].find(fecha => fecha !== null && fecha > ahora);
     if (siguiente) temporizador = setTimeout(() => revisar(), Math.min(2147483000, siguiente - ahora));
   }
   const alVolver = () => { if (!document.hidden) revisar(); };
