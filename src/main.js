@@ -735,6 +735,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Pepas",
+      "img": "./assets/img/celibrand-pepas.webp",
       "variantes": [
         {
           "etiqueta": "1/4 kg",
@@ -745,6 +746,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Alfajores de maicena",
+      "img": "./assets/img/celibrand-alfajores-maicena.webp",
       "variantes": [
         {
           "etiqueta": "6 unidades",
@@ -766,6 +768,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Brownie",
+      "img": "./assets/img/celibrand-brownie.webp",
       "variantes": [
         {
           "etiqueta": "Unidad",
@@ -776,14 +779,15 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Tartas",
-      "img": "./assets/img/celibrand-tarta-verdura.webp",
       "variantes": [
         {
           "etiqueta": "Verdura · Unidad",
+          "img": "./assets/img/celibrand-tarta-verdura-plato.webp",
           "precio": 12000
         },
         {
           "etiqueta": "Jamón y queso · Unidad",
+          "img": "./assets/img/celibrand-tarta-jamon-queso.webp",
           "precio": 12000
         }
       ]
@@ -791,6 +795,7 @@ const DATA = {
     {
       "grupo": "CELIBRAND",
       "nombre": "Chipás",
+      "img": "./assets/img/celibrand-chipas.webp",
       "variantes": [
         {
           "etiqueta": "1/4 kg",
@@ -1216,16 +1221,23 @@ function renderCategory(nombreCategoria, targetId, override) {
     }
     const card = document.createElement("article");
     card.className = "card";
-    if (item.img) {
+    const photos = item.img ? [item] : (item.variantes || []).filter(v => v.img);
+    if (photos.length) {
       const figure = document.createElement("figure");
       figure.className = "card-media";
-      const img = document.createElement("img");
-      img.src = item.img;
-      img.alt = translate(item.nombre || "");
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.addEventListener("error", () => figure.remove());
-      figure.appendChild(img);
+      if (photos.length > 1) figure.classList.add("card-media-variants");
+      photos.forEach(photo => {
+        const img = document.createElement("img");
+        img.src = photo.img;
+        img.alt = [item.nombre, photo.etiqueta].filter(Boolean).map(text => translate(text)).join(" · ");
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", () => {
+          img.remove();
+          if (!figure.childElementCount) figure.remove();
+        });
+        figure.appendChild(img);
+      });
       card.appendChild(figure);
     }
     if (targetId === "search") {

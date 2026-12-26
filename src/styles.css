@@ -268,6 +268,17 @@ button {
   transition: transform .35s ease;
 }
 
+.card-media-variants {
+  display: flex;
+  gap: 2px;
+  min-height: 0;
+}
+
+.card-media-variants img {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .card:hover .card-media img {
   transform: scale(1.025);
 }
