@@ -1489,8 +1489,7 @@ window.addEventListener("resize", measureExpandedNavigation, {passive:true});
 // Si se edita una tarifa en DATA con posterioridad, prevalece la edición manual.
 const navidad2026 = (() => {
   const apertura = Date.parse("2026-12-22T00:00:00-03:00");
-  // Sin fecha hasta confirmar la nueva lista. Los horarios son independientes.
-  const vigencia = null;
+  const vigencia = Date.parse("2026-12-26T00:00:00-03:00");
   const fin = Date.parse("2026-12-26T00:00:00-03:00");
   const leerHora = () => Date.now();
   const tarifas = [
