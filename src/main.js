@@ -561,14 +561,6 @@ const DATA = {
         {
           "etiqueta": "Grande",
           "precio": 8000
-        },
-        {
-          "etiqueta": "Capuccino Mediano",
-          "precio": 5000
-        },
-        {
-          "etiqueta": "Capuccino Grande",
-          "precio": 7000
         }
       ]
     },
@@ -609,15 +601,6 @@ const DATA = {
     }
   ],
   "Bebidas": [
-    {
-      "nombre": "Chocolatada caliente",
-      "variantes": [
-        {
-          "etiqueta": "Taza",
-          "precio": 7000
-        }
-      ]
-    },
     {
       "nombre": "Ades o Baggio 200cc",
       "variantes": [
@@ -1494,6 +1477,7 @@ const navidad2026 = (() => {
   const leerHora = () => Date.now();
   const tarifas = [
     ["Panadería", "Facturas", "Docena", 16000, 17000],
+    ["Panadería", "Churros", "Docena", 15000, 17000],
     ["Panadería", "Pan", "Kg", 4000, 4500],
     ["Panadería", "Bizcocho – Criollito", "1/4 Kg", 5500, 6000],
     ["Panadería", "Palmeritas", "1/4 Kg", 5500, 6000],
