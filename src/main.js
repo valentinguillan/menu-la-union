@@ -1426,7 +1426,7 @@ function applyLanguageUI() {
   document.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
   document.getElementById("language-status").textContent = translate("Idioma seleccionado: Español");
   document.querySelectorAll("[data-whatsapp-generic]").forEach(link => { link.href = whatsappUrl(); });
-  navidad2026.mostrarHorarios();
+  agendaTolhuin.mostrarHorarios();
 }
 document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => menuI18n.setLanguage(button.dataset.language)));
 menuI18n.subscribe(() => {
@@ -1468,12 +1468,12 @@ function syncNavigationOffsets() {
 window.addEventListener("scroll", syncNavigationOffsets, {passive:true});
 window.addEventListener("resize", measureExpandedNavigation, {passive:true});
 
-// La Unión · Horarios de Navidad y vigencia de tarifas en Tolhuin, UTC−3.
+// La Unión · Horarios de Año Nuevo y vigencia de tarifas en Tolhuin, UTC−3.
 // Si se edita una tarifa en DATA con posterioridad, prevalece la edición manual.
-const navidad2026 = (() => {
-  const apertura = Date.parse("2026-12-22T00:00:00-03:00");
+const agendaTolhuin = (() => {
   const vigencia = Date.parse("2026-12-26T00:00:00-03:00");
-  const fin = Date.parse("2026-12-26T00:00:00-03:00");
+  const inicioAviso = Date.parse("2026-12-30T00:00:00-03:00");
+  const finAviso = Date.parse("2027-01-02T00:00:00-03:00");
   const leerHora = () => Date.now();
   const tarifas = [
     ["Panadería", "Facturas", "Docena", 16000, 17000],
@@ -1539,19 +1539,20 @@ const navidad2026 = (() => {
     ["Bebidas", "Powerade", "Botella", 4500, 5000],
     ["Bebidas", "Cerveza", "Lata 473cc", 3700, 4000]
   ];
-  const horarios = {
-    "es": "Horario habitual de 7 a 23 h. El 24/12 abrimos de 7 a 21 h y el 25/12 de 9 a 23 h.",
-    "en": "Regular hours are 7 am to 11 pm. On Dec 24 we open from 7 am to 9 pm and on Dec 25 from 9 am to 11 pm.",
-    "pt-BR": "Horário habitual das 7h às 23h. Dia 24/12 abrimos das 7h às 21h e dia 25/12 das 9h às 23h."
-  };
   let aplicado = false;
   let temporizador;
-  function mostrarHorarios() {
-    const ahora = leerHora();
-    const nodo = document.querySelector('.local-info [data-i18n="Panadería abierta todos los días, de 7 a 23 hs."]');
-    if (nodo) nodo.textContent = ahora >= apertura && ahora < fin
-      ? horarios[menuI18n.getLanguage()] || horarios.es
-      : translate(nodo.dataset.i18n);
+  function mostrarHorarios(ahora = leerHora()) {
+    const nodo = document.getElementById("horario-local");
+    if (!nodo) return;
+    if (ahora >= inicioAviso && ahora < finAviso) {
+      nodo.replaceChildren(
+        translate("31 de diciembre · 7 a 21 h"),
+        document.createElement("br"),
+        translate("1 de enero · 9 a 23 h")
+      );
+    } else {
+      nodo.textContent = translate(nodo.dataset.i18n);
+    }
   }
   function revisar(inicial = false) {
     clearTimeout(temporizador);
@@ -1568,8 +1569,8 @@ const navidad2026 = (() => {
         applySearch();
       }
     }
-    mostrarHorarios();
-    const siguiente = [apertura, vigencia, fin].find(fecha => fecha !== null && fecha > ahora);
+    mostrarHorarios(ahora);
+    const siguiente = [vigencia, inicioAviso, finAviso].find(fecha => fecha !== null && fecha > ahora);
     if (siguiente) temporizador = setTimeout(() => revisar(), Math.min(2147483000, siguiente - ahora));
   }
   const alVolver = () => { if (!document.hidden) revisar(); };
@@ -1578,7 +1579,7 @@ const navidad2026 = (() => {
   window.addEventListener("focus", alVolver);
   return { revisar, mostrarHorarios };
 })();
-navidad2026.revisar(true);
+agendaTolhuin.revisar(true);
 
 renderMenu();
 initFromHash();

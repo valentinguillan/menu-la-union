@@ -459,6 +459,14 @@
     "Bakery open daily, 7 am to 11 pm.",
     "Padaria aberta todos os dias, das 7h às 23h."
   ],
+  "31 de diciembre · 7 a 21 h": [
+    "December 31 · 7 am to 9 pm",
+    "31 de dezembro · 7h às 21h"
+  ],
+  "1 de enero · 9 a 23 h": [
+    "January 1 · 9 am to 11 pm",
+    "1º de janeiro · 9h às 23h"
+  ],
   "Cómo llegar": [
     "Get directions",
     "Como chegar"
